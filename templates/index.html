@@ -190,7 +190,7 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container text-center">
-            <p>&copy; 2025 Finansal Veri Analiz Platformu. Geliştiren: Hüseyin Erol</p>
+            <p>&copy; 2025 Finansal Veri Analiz Platformu. Geliştiren: Çağatay Elaman</p>
             <p>
                 <i class="fas fa-envelope me-2"></i>İletişim: info@finansalanaliz.com
             </p>
@@ -200,8 +200,10 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         let stockChart = null;
+        let sonIstek = 0;  // önceki hissenin geciken cevabı yenisinin üstüne yazılmasın diye
 
         function loadStockData() {
+            const istek = ++sonIstek;
             const symbol = document.getElementById('stockSelect').value;
             const period = document.getElementById('periodSelect').value;
             
@@ -212,9 +214,10 @@
             fetch(`/api/stock_data?symbol=${symbol}&period=${period}`)
                 .then(response => response.json())
                 .then(data => {
+                    if (istek !== sonIstek) return;
                     if (data.success) {
                         updateChart(data);
-                        loadStockInfo(symbol);
+                        loadStockInfo(symbol, istek);
                     } else {
                         document.getElementById('stockInfo').innerHTML = `<div class="alert alert-danger">Hata: ${data.error}</div>`;
                     }
@@ -260,10 +263,11 @@
             });
         }
 
-        function loadStockInfo(symbol) {
+        function loadStockInfo(symbol, istek) {
             fetch(`/api/stock_info?symbol=${symbol}`)
                 .then(response => response.json())
                 .then(data => {
+                    if (istek !== sonIstek) return;
                     if (data.success) {
                         document.getElementById('stockInfo').innerHTML = `
                             <div class="row">
@@ -276,7 +280,7 @@
                                 <div class="col-md-6">
                                     <h6>Piyasa Bilgileri</h6>
                                     <p><strong>Günlük Değişim:</strong> ${data.change_percent}%</p>
-                                    <p><strong>Piyasa Değeri:</strong> ${data.market_cap}</p>
+                                    <p><strong>Piyasa Değeri:</strong> ${data.market_cap.toLocaleString('tr-TR')}</p>
                                     <p><strong>52 Hafta Yüksek:</strong> ${data.high_52w}</p>
                                     <p><strong>52 Hafta Düşük:</strong> ${data.low_52w}</p>
                                 </div>

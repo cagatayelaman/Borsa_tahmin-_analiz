@@ -309,7 +309,7 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container text-center">
-            <p>&copy; 2025 Finansal Veri Analiz Platformu. Geliştiren: Hüseyin Erol</p>
+            <p>&copy; 2025 Finansal Veri Analiz Platformu. Geliştiren: Çağatay Elaman</p>
         </div>
     </footer>
 
@@ -318,7 +318,10 @@
         let analysisChart = null;
         let rsiChart = null;
 
+        let sonIstek = 0;  // önceki hissenin geciken cevabı yenisinin üstüne yazılmasın diye
+
         function runAnalysis() {
+            const istek = ++sonIstek;
             const symbol = document.getElementById('stockSelect').value;
             const period = document.getElementById('periodSelect').value;
             
@@ -332,6 +335,7 @@
             fetch(`/api/technical_analysis?symbol=${symbol}&period=${period}`)
                 .then(response => response.json())
                 .then(data => {
+                    if (istek !== sonIstek) return;
                     if (data.success) {
                         updateAnalysis(data);
                     } else {

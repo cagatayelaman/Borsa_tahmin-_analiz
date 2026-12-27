@@ -25,12 +25,12 @@ class FinansalAnalizWeb:
             'GARAN': 'GARAN.IS',      # Garanti Bankası
             'AKBNK': 'AKBNK.IS',      # Akbank
             'ISCTR': 'ISCTR.IS',      # İş Bankası
-            'ASELSAN': 'ASELSAN.IS',  # Aselsan
+            'ASELS': 'ASELS.IS',      # Aselsan
             'KRDMD': 'KRDMD.IS',      # Kardemir
             'SASA': 'SASA.IS',        # Sasa
             'BIMAS': 'BIMAS.IS',      # BİM
             'MGROS': 'MGROS.IS',      # Migros
-            'PGSUS': 'PGSUS.IS',      # P&G
+            'PGSUS': 'PGSUS.IS',      # Pegasus
             'AEFES': 'AEFES.IS',      # Anadolu Efes
             'KCHOL': 'KCHOL.IS',      # Koç Holding
             'SAHOL': 'SAHOL.IS',      # Sabancı Holding
@@ -67,12 +67,13 @@ class FinansalAnalizWeb:
         try:
             ticker = yf.Ticker(symbol)
             info = ticker.info
+            degisim = info.get('regularMarketChangePercent')
             
             data = {
                 'symbol': symbol,
                 'company': info.get('longName', 'Bilinmiyor'),
                 'current_price': info.get('currentPrice', 'Bilinmiyor'),
-                'change_percent': info.get('regularMarketChangePercent', 'Bilinmiyor'),
+                'change_percent': 'Bilinmiyor' if degisim is None else round(degisim, 2),
                 'market_cap': info.get('marketCap', 'Bilinmiyor'),
                 'high_52w': info.get('fiftyTwoWeekHigh', 'Bilinmiyor'),
                 'low_52w': info.get('fiftyTwoWeekLow', 'Bilinmiyor'),
@@ -87,7 +88,9 @@ class FinansalAnalizWeb:
         """Teknik analiz yap"""
         try:
             ticker = yf.Ticker(symbol)
-            hist = ticker.history(period=period)
+            # 50 günlük ortalama, seçilen dönemden önceki günlere de ihtiyaç duyar.
+            # Bu yüzden 2 yıllık veri çekilir, göstergeler hesaplandıktan sonra döneme kırpılır.
+            hist = ticker.history(period="2y")
             
             if len(hist) > 0:
                 close_prices = hist['Close']
@@ -108,19 +111,24 @@ class FinansalAnalizWeb:
                 upper_band = ma20 + (ma20_std * 2)
                 lower_band = ma20 - (ma20_std * 2)
                 
+                # Göstergeler hesaplandı, artık sadece seçilen dönemi döndür
+                ay_sayisi = {'1mo': 1, '3mo': 3, '6mo': 6, '1y': 12}.get(period, 3)
+                secili = hist.index >= hist.index[-1] - pd.DateOffset(months=ay_sayisi)
+                
                 # NaN değerleri None'a çevir (JSON için gerekli)
                 def clean_nan_values(series):
                     return [None if pd.isna(x) else x for x in series]
                 
                 data = {
-                    'dates': hist.index.strftime('%Y-%m-%d').tolist(),
-                    'close': close_prices.round(2).tolist(),
-                    'ma20': clean_nan_values(ma20.round(2)),
-                    'ma50': clean_nan_values(ma50.round(2)),
-                    'rsi': clean_nan_values(rsi.round(2)),
-                    'upper_band': clean_nan_values(upper_band.round(2)),
-                    'lower_band': clean_nan_values(lower_band.round(2)),
-                    'current_price': float(close_prices.iloc[-1]),
+                    'dates': hist.index[secili].strftime('%Y-%m-%d').tolist(),
+                    'close': close_prices[secili].round(2).tolist(),
+                    'volume': hist['Volume'][secili].tolist(),
+                    'ma20': clean_nan_values(ma20[secili].round(2)),
+                    'ma50': clean_nan_values(ma50[secili].round(2)),
+                    'rsi': clean_nan_values(rsi[secili].round(2)),
+                    'upper_band': clean_nan_values(upper_band[secili].round(2)),
+                    'lower_band': clean_nan_values(lower_band[secili].round(2)),
+                    'current_price': round(float(close_prices.iloc[-1]), 2),
                     'current_rsi': float(rsi.iloc[-1]) if not pd.isna(rsi.iloc[-1]) else None,
                     'current_ma20': float(ma20.iloc[-1]) if not pd.isna(ma20.iloc[-1]) else None,
                     'current_ma50': float(ma50.iloc[-1]) if not pd.isna(ma50.iloc[-1]) else None,
@@ -190,4 +198,4 @@ if __name__ == '__main__':
     print("🚀 Finansal Veri Analiz Web Uygulaması Başlatılıyor...")
     print("🌐 Web sitesi: http://localhost:5000")
     
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(port=5000)

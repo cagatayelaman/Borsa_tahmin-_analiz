@@ -29,12 +29,12 @@ class GelismisVeriCekici:
             'GARAN': 'GARAN.IS',      # Garanti Bankası
             'AKBNK': 'AKBNK.IS',      # Akbank
             'ISCTR': 'ISCTR.IS',      # İş Bankası
-            'ASELSAN': 'ASELSAN.IS',  # Aselsan
+            'ASELS': 'ASELS.IS',      # Aselsan
             'KRDMD': 'KRDMD.IS',      # Kardemir
             'SASA': 'SASA.IS',        # Sasa
             'BIMAS': 'BIMAS.IS',      # BİM
             'MGROS': 'MGROS.IS',      # Migros
-            'PGSUS': 'PGSUS.IS',      # P&G
+            'PGSUS': 'PGSUS.IS',      # Pegasus
             'AEFES': 'AEFES.IS',      # Anadolu Efes
             'KCHOL': 'KCHOL.IS',      # Koç Holding
             'SAHOL': 'SAHOL.IS',      # Sabancı Holding

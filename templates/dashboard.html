@@ -269,7 +269,10 @@
         let volumeChart = null;
         let bollingerChart = null;
 
+        let sonIstek = 0;  // önceki hissenin geciken cevabı yenisinin üstüne yazılmasın diye
+
         function loadDashboard() {
+            const istek = ++sonIstek;
             const symbol = document.getElementById('stockSelect').value;
             const period = document.getElementById('periodSelect').value;
             
@@ -280,6 +283,7 @@
             fetch(`/api/technical_analysis?symbol=${symbol}&period=${period}`)
                 .then(response => response.json())
                 .then(data => {
+                    if (istek !== sonIstek) return;
                     if (data.success) {
                         updateDashboard(data);
                     } else {
@@ -294,7 +298,9 @@
         function updateDashboard(data) {
             // İstatistikleri güncelle
             document.getElementById('currentPrice').textContent = data.current_price + ' TL';
-            document.getElementById('changePercent').textContent = data.current_rsi.toFixed(2);
+            // Günlük değişim: son iki kapanış arasındaki yüzde fark
+            const [oncekiKapanis, sonKapanis] = data.close.slice(-2);
+            document.getElementById('changePercent').textContent = ((sonKapanis / oncekiKapanis - 1) * 100).toFixed(2) + '%';
             document.getElementById('rsiValue').textContent = data.current_rsi.toFixed(2);
             
             // Trend sinyali
@@ -410,16 +416,13 @@
                 volumeChart.destroy();
             }
             
-            // Hacim verisi yoksa, fiyat verisini kullan
-            const volumeData = data.volume || data.close;
-            
             volumeChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: data.dates.slice(-20), // Son 20 gün
                     datasets: [{
                         label: 'Hacim',
-                        data: volumeData.slice(-20),
+                        data: data.volume.slice(-20),
                         backgroundColor: 'rgba(54, 162, 235, 0.6)',
                         borderColor: '#36a2eb',
                         borderWidth: 1

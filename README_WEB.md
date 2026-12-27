@@ -7,7 +7,7 @@ Modern web teknolojileri ile geliştirilmiş, Borsa İstanbul hisse senetlerini 
 ### 📊 Ana Sayfa
 - **Canlı Veri Görüntüleme**: Yahoo Finance API ile gerçek zamanlı hisse senedi verileri
 - **İnteraktif Grafikler**: Chart.js ile modern ve responsive grafikler
-- **Hisse Senedi Seçimi**: 15+ popüler Türk hisse senedi
+- **Hisse Senedi Seçimi**: 15 popüler Türk hisse senedi
 - **Veri Aralığı Seçimi**: 1 gün ile 1 yıl arası analiz
 
 ### 📈 Dashboard
@@ -25,13 +25,13 @@ Modern web teknolojileri ile geliştirilmiş, Borsa İstanbul hisse senetlerini 
 ## 🛠️ Kurulum
 
 ### Gereksinimler
-- Python 3.8+
+- Python 3.12 - 3.14
 - pip (Python paket yöneticisi)
 
 ### Adım 1: Projeyi İndirin
 ```bash
-git clone <repository-url>
-cd finansal-analiz-hisse-tahmini-main
+git clone https://github.com/cagatayelaman/Borsa_tahmin-_analiz.git
+cd Borsa_tahmin-_analiz
 ```
 
 ### Adım 2: Sanal Ortam Oluşturun
@@ -82,7 +82,7 @@ http://localhost:5000
 ## 🏗️ Proje Yapısı
 
 ```
-finansal-analiz-hisse-tahmini-main/
+Borsa_tahmin-_analiz/
 ├── web_app.py                 # Ana Flask uygulaması
 ├── requirements.txt           # Python bağımlılıkları
 ├── templates/                 # HTML template'leri
@@ -125,11 +125,12 @@ GET /api/technical_analysis?symbol=THYAO.IS&period=3mo
 | GARAN | GARAN.IS | Garanti Bankası |
 | AKBNK | AKBNK.IS | Akbank |
 | ISCTR | ISCTR.IS | İş Bankası |
-| ASELSAN | ASELSAN.IS | Aselsan |
+| ASELS | ASELS.IS | Aselsan |
 | KRDMD | KRDMD.IS | Kardemir |
 | SASA | SASA.IS | Sasa |
 | BIMAS | BIMAS.IS | BİM |
 | MGROS | MGROS.IS | Migros |
+| PGSUS | PGSUS.IS | Pegasus |
 | AEFES | AEFES.IS | Anadolu Efes |
 | KCHOL | KCHOL.IS | Koç Holding |
 | SAHOL | SAHOL.IS | Sabancı Holding |
@@ -157,10 +158,8 @@ GET /api/technical_analysis?symbol=THYAO.IS&period=3mo
 
 ## 🔒 Güvenlik
 
-- **Input Validation**: Tüm kullanıcı girdileri doğrulanır
 - **Error Handling**: Kapsamlı hata yönetimi
 - **Safe API Calls**: Güvenli API istekleri
-- **XSS Protection**: Cross-site scripting koruması
 
 ## 🚀 Gelecek Özellikler
 
@@ -173,6 +172,10 @@ GET /api/technical_analysis?symbol=THYAO.IS&period=3mo
 - [ ] **Backtesting**: Strateji test sistemi
 
 ## 🐛 Sorun Giderme
+
+### Veri Gelmiyor, Hatada `curl: (77)` Yazıyor
+Klasör yolunda Türkçe karakter (ç, ğ, ı, ö, ş, ü) varsa yfinance sertifika dosyasını açamaz. Bu, Windows kullanıcı adından da kaynaklanabilir.
+Projeyi `C:\projeler` gibi Türkçe karakter içermeyen bir klasöre taşıyıp sanal ortamı orada yeniden oluşturun.
 
 ### Uygulama Başlamıyor
 ```bash

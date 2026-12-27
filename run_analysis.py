@@ -5,6 +5,7 @@ Finansal Veri Analizi ve Tahmin Projesi
 Geliştiren: Çağatay Elaman
 """
 
+import joblib
 import pandas as pd
 import numpy as np
 import seaborn as sbn
@@ -12,28 +13,29 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense
+from tensorflow.keras.utils import set_random_seed
 from sklearn.metrics import mean_absolute_error
 from sklearn.preprocessing import MinMaxScaler 
 from keras.optimizers import Adam
 
 print("=== Finansal Veri Analizi ve Tahmin Projesi ===")
-    print("Geliştiren: Çağatay Elaman")
-    print()
+print("Geliştiren: Çağatay Elaman")
+print()
 
 # 1. Veri Yükleme
 print("1. Veri yükleniyor...")
-exel_verisi = pd.read_excel("dnıs.xlsx")
+exel_verisi = pd.read_excel("Finansal_Veriler/Orijinal_Veriler/2025-08-11/dnıs.xlsx", dtype=str)
 print(f"Veri seti yüklendi. Boyut: {exel_verisi.shape}")
 print()
 
 # 2. Veri Temizleme
+# Sayılar Excel'de Türkçe biçimde metin olarak duruyor:
+# virgül ondalık ayırıcı ("7,41" = 7.41), nokta binlik ayırıcı ("1.048" = 1048)
 print("2. Veri temizleniyor...")
-exel_verisi["usd_try"] = exel_verisi["usd_try"].str.replace(",",".").astype(float)
-exel_verisi["Kapanış"] = exel_verisi["Kapanış"].str.replace(",",".").astype(float)
-exel_verisi["Min"] = exel_verisi["Min"].str.replace(",",".").astype(float)
-exel_verisi["Max"] = exel_verisi["Max"].str.replace(",",".").astype(float)
-exel_verisi["aof"] = exel_verisi["aof"].str.replace(",",".").astype(float)
-exel_verisi["Hacim"] = exel_verisi["Hacim"].str.replace(".","").astype(float)
+for sutun in ["usd_try", "Kapanış", "Min", "Max", "aof"]:
+    exel_verisi[sutun] = exel_verisi[sutun].str.replace(",", ".", regex=False).astype(float)
+for sutun in ["Hacim", "Sermaye", "bist_100", "piyasa_degeri_tl", "halka_acık_pd_tl"]:
+    exel_verisi[sutun] = exel_verisi[sutun].str.replace(".", "", regex=False).astype(float)
 
 # Null değer kontrolü
 print("Null değer kontrolü yapılıyor...")
@@ -111,6 +113,7 @@ x_test = scaler.transform(x_test)
 
 # Model oluştur
 print("Model oluşturuluyor...")
+set_random_seed(42)  # her çalıştırmada aynı sonucu almak için
 model = Sequential()
 model.add(Dense(5, activation="relu"))
 model.add(Dense(5, activation="relu"))
@@ -120,8 +123,8 @@ model.add(Dense(5, activation="relu"))
 model.add(Dense(1))
 
 model.compile(optimizer="adam", loss="mse")
-print("Model eğitiliyor (95 epoch)...")
-model.fit(x_train, y_train, epochs=95, verbose=0)
+print("Model eğitiliyor (500 epoch)...")
+model.fit(x_train, y_train, epochs=500, verbose=0)
 
 print("Model eğitimi tamamlandı!")
 print()
@@ -158,13 +161,13 @@ plt.savefig("tahmin_grafigi.png", dpi=300, bbox_inches='tight')
 print("Tahmin grafiği kaydedildi: tahmin_grafigi.png")
 print()
 
-# 6. Yeni Tahminler
-print("6. Yeni tahminler yapılıyor...")
+# 6. Örnek Tahminler (veri setinden üç gün)
+print("6. Örnek tahminler yapılıyor...")
 
-# Test verileri
-yeni_tahmin1 = [[3.70, 4.06, 3.86, 83486328, 26, 7.0531, 1.546, 480, 194]]
-yeni_tahmin2 = [[2.81, 3.23, 3.05, 17666101, 27, 7.8222, 1.377, 379, 153]]
-yeni_tahmin3 = [[11.75, 12.30, 12, 16255501, 120, 18.5272, 7.841, 1.416, 615]]
+# Min, Max, aof, Hacim, Sermaye, usd_try, bist_100, piyasa_degeri_tl, halka_acık_pd_tl
+yeni_tahmin1 = [[3.70, 4.06, 3.86, 83486328, 26, 7.0531, 1546, 480, 194]]
+yeni_tahmin2 = [[2.81, 3.23, 3.05, 17666101, 27, 7.8222, 1377, 379, 153]]
+yeni_tahmin3 = [[11.75, 12.30, 12, 16255501, 120, 28.5272, 7841, 1416, 615]]
 
 # Tahminleri yap
 tahmin1 = model.predict(scaler.transform(yeni_tahmin1), verbose=0)[0][0]
@@ -172,7 +175,7 @@ tahmin2 = model.predict(scaler.transform(yeni_tahmin2), verbose=0)[0][0]
 tahmin3 = model.predict(scaler.transform(yeni_tahmin3), verbose=0)[0][0]
 
 print(f"Test 1 - Gerçek: 4.06, Tahmin: {tahmin1:.2f}")
-print(f"Test 2 - Gerçek: 3.20, Tahmin: {tahmin2:.2f}")
+print(f"Test 2 - Gerçek: 3.14, Tahmin: {tahmin2:.2f}")
 print(f"Test 3 - Gerçek: 11.83, Tahmin: {tahmin3:.2f}")
 print()
 
@@ -180,6 +183,10 @@ print()
 print("7. Model kaydediliyor...")
 model.save("Hisse_regresyon_analizi.keras")
 print("Model kaydedildi: Hisse_regresyon_analizi.keras")
+
+# Yeni veriler de aynı ölçekle normalize edilsin diye scaler da kaydedilir
+joblib.dump(scaler, "scaler.joblib")
+print("Scaler kaydedildi: scaler.joblib")
 
 print()
 print("=== Analiz tamamlandı! ===")

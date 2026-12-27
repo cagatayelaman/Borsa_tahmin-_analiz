@@ -54,6 +54,7 @@ class CanliVeriCekici:
             
             # Excel olarak kaydet
             filename = f"{symbol.replace('.IS', '')}_canli_veri_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx"
+            hist.index = hist.index.tz_localize(None)  # Excel saat dilimli tarihleri kabul etmiyor
             hist.to_excel(filename)
             print(f"\n💾 Veriler kaydedildi: {filename}")
             
